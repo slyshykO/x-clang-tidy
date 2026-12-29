@@ -6,22 +6,30 @@ on:
   pull_request:
     branches: [ "main" ]
 
+permissions:
+  contents: read
+
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
-    - name: fmt
-      run: cargo fmt --all -- --check
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # build.rs uses git describe --tags
+          persist-credentials: false
 
-    - name: clippy
-      run: cargo clippy --all --all-features -- -D warnings
-    
-    - name: Build
-      run: cargo build --verbose
+      - name: Check formatting
+        run: cargo fmt --all -- --check
 
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+
+      - name: Build
+        run: cargo build --locked --verbose
+
+      - name: Test
+        run: cargo test --workspace --all-features --locked
