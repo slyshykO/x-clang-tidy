@@ -22,14 +22,18 @@ jobs:
           fetch-depth: 0 # build.rs uses git describe --tags
           persist-credentials: false
 
+      # Cargo 1.101 stabilized the trim-paths profile setting.
+      - name: Install Rust 1.101.0
+        run: rustup toolchain install 1.101.0 --profile minimal --component rustfmt --component clippy
+
       - name: Check formatting
-        run: cargo fmt --all -- --check
+        run: cargo +1.101.0 fmt --all -- --check
 
       - name: Clippy
-        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+        run: cargo +1.101.0 clippy --workspace --all-targets --all-features --locked -- -D warnings
 
       - name: Build
-        run: cargo build --locked --verbose
+        run: cargo +1.101.0 build --locked --verbose
 
       - name: Test
-        run: cargo test --workspace --all-features --locked
+        run: cargo +1.101.0 test --workspace --all-features --locked
